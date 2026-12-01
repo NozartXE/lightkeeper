@@ -93,6 +93,38 @@ export function createRenderer(canvas) {
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ellipse(px - 12, py - 3, 14, 3);
     }
+    // Mid-field pools with sun glint: the day headland's middle is flat
+    // green without them (R2 panel P2). Same water + glint as the shore
+    // pools, smaller, so they read as rain pools on the grass.
+    const midPools = [[370, 480], [950, 460], [820, 545]];
+    for (const [px, py] of midPools) {
+      ctx.fillStyle = phase === 'day' ? '#7fb2c4' : '#2c4a63';
+      ellipse(px, py, 38, 13);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ellipse(px - 10, py - 3, 11, 3);
+    }
+    // Wreck-plank cluster north of the path bend (R2 panel P2): beached
+    // timbers + a rope coil, the day shot's mid-field anchor.
+    const planks = [
+      { x: 686, y: 424, r: 0.35, w: 68 },
+      { x: 700, y: 440, r: -0.25, w: 56 },
+      { x: 714, y: 428, r: 0.9, w: 46 },
+    ];
+    for (const p of planks) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.r);
+      ctx.fillStyle = '#6e5a44';
+      ctx.fillRect(-p.w / 2, -5, p.w, 10);
+      ctx.fillStyle = '#8a7355';
+      ctx.fillRect(-p.w / 2, -5, p.w, 3);
+      ctx.restore();
+    }
+    ctx.strokeStyle = '#d8c49a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(738, 448, 9, 0, Math.PI * 2);
+    ctx.stroke();
     // Dirt path: cottage door down to the shore, branch to the shed.
     ctx.strokeStyle = phase === 'day' ? '#a08b62' : '#5d4f38';
     ctx.lineWidth = 16;
@@ -316,11 +348,13 @@ export function createRenderer(canvas) {
     ellipse(9, -11, 1.7, 2.2);
     ctx.restore();
     if (g.wisp > 0) {
+      // Dissolve burst: long pale strokes, wide enough to read at 256 px —
+      // the burst, not the body, is what carries the threat at thumbnail.
       ctx.strokeStyle = `rgba(190,205,235,${(0.7 * g.wisp).toFixed(2)})`;
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 5; i += 1) {
-        const a = (i / 5) * Math.PI * 2 + g.eyePhase;
-        const len = 14 + 22 * g.wisp;
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < 7; i += 1) {
+        const a = (i / 7) * Math.PI * 2 + g.eyePhase;
+        const len = 18 + 30 * g.wisp;
         ctx.beginPath();
         ctx.moveTo(g.x + Math.cos(a) * 8, g.y + Math.sin(a) * 8);
         ctx.lineTo(g.x + Math.cos(a) * len, g.y + Math.sin(a) * len - 10 * g.wisp);

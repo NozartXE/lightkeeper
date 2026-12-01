@@ -47,10 +47,13 @@ function freshNodes(rng) {
   for (let i = 0; i < 4; i += 1) {
     nodes.push({ kind: 'driftwood', x: 250 + rng.range(0, 780), y: 600 + rng.range(0, 60), amount: rng.int(1, 2), max: 2 });
   }
-  // Washed-up oil barrels, south shore.
+  // Washed-up oil barrels, south shore — three now, so the lamp can still
+  // hold oil into dawn (R3: one more barrel a day). The third barrel sits
+  // at fixed coordinates so the seeded node layout stays byte-identical.
   for (let i = 0; i < 2; i += 1) {
     nodes.push({ kind: 'barrel', x: 340 + i * 420 + rng.range(-30, 30), y: 625 + rng.range(0, 40), amount: 1, max: 1 });
   }
+  nodes.push({ kind: 'barrel', x: 1150, y: 645, amount: 1, max: 1 });
   // Berry bushes on the west cliff.
   for (let i = 0; i < 3; i += 1) {
     nodes.push({ kind: 'berries', x: 120 + rng.range(0, 90), y: 300 + i * 55 + rng.range(-12, 12), amount: 3, max: 3 });
@@ -96,6 +99,7 @@ export function createWorld(seed) {
     gatherCooldown: 0,
     spawnTimer: GLOAM_SPAWN_EVERY,
     dawnSpawned: false,
+    duskBiased: false,
     darkSeconds: 0,
     rain: false,
     menuOpen: false,

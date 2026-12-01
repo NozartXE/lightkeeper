@@ -4,7 +4,7 @@
 // `lit` and `radius` arrive from the world step, so this module never
 // imports the world back: the dependency runs one way only.
 import {
-  BEAM_HALF_ANGLE, BEAM_LENGTH, GLOAM_DISSOLVE,
+  BEAM_HALF_ANGLE, BEAM_LENGTH, BEAM_SWEEP_SECONDS, GLOAM_DISSOLVE,
   GLOAM_DARK_SPEED, GLOAM_SNUFF_SECONDS, GLOAM_SPAWN_EVERY,
   GLOAM_SPAWN_RADIUS, GLOAM_SPEED, GLOAM_TOUCH, GLOAM_TOUCH_COOLDOWN,
   LIGHTHOUSE, SNARE_HOLD,
@@ -30,10 +30,32 @@ function inBeam(state, g, radius) {
   return angleDiff(ang, beam) < BEAM_HALF_ANGLE;
 }
 
-export function spawnGloam(state) {
+export function spawnGloam(state, biased = false) {
+  // Drawn always, even for the biased spawn: the seeded stream stays
+  // identical to the unbiased game, so nothing else moves.
   const a = state.rng.range(0, Math.PI * 2);
-  const x = LIGHTHOUSE.x + Math.cos(a) * GLOAM_SPAWN_RADIUS;
-  const y = LIGHTHOUSE.y + Math.sin(a) * GLOAM_SPAWN_RADIUS * 0.62;
+  let x;
+  let y;
+  if (biased) {
+    // First gloam of dusk: drawn toward where the beam is sweeping, not to
+    // the fog's edge — it spawns on the beam's oncoming path (the beam turns
+    // 30°/s, so a 1.19 rad lead puts the beam on it ~1.8 s later, while it
+    // is still out in the open). The dusk shot then catches the threat
+    // dissolving in the beam instead of lurking at the frame's corner.
+    // Radius 260, not the fog's edge: close enough that the beam catches it
+    // before it reaches the barricade ring, so the ring survives the night.
+    // Lead 1.12 rad (not 1.19): at 1.19 the capture frame sat 1 ulp under
+    // the dissolve line — the staged swing's hit plus beam exposure summed
+    // to 2.0. At 1.12 the gloam spawns a little further from Mara, takes
+    // one fewer swing hit, and still sits inside the wedge at capture.
+    const beamNow = (state.time / BEAM_SWEEP_SECONDS) * Math.PI * 2;
+    const b = beamNow + 1.12;
+    x = LIGHTHOUSE.x + Math.cos(b) * 260;
+    y = LIGHTHOUSE.y + Math.sin(b) * 260;
+  } else {
+    x = LIGHTHOUSE.x + Math.cos(a) * GLOAM_SPAWN_RADIUS;
+    y = LIGHTHOUSE.y + Math.sin(a) * GLOAM_SPAWN_RADIUS * 0.62;
+  }
   state.gloam.push({
     x: Math.max(30, Math.min(1250, x)),
     y: Math.max(30, Math.min(690, y)),
@@ -64,6 +86,7 @@ export function stepGloam(state, dt, phase, lit, radius) {
     }
   }
   if (phase !== 'dawn') state.dawnSpawned = false;
+  if (phase !== 'dusk') state.duskBiased = false;
   // Spawn at night (and from dusk, so the first gloam is already in the beam
   // when the lamp is lit), one per interval, up to a cap that grows with the night.
   if (phase === 'night' || phase === 'dusk') {
@@ -71,7 +94,9 @@ export function stepGloam(state, dt, phase, lit, radius) {
     const cap = 2 + state.day;
     if (state.spawnTimer <= 0 && state.gloam.length < cap) {
       state.spawnTimer = GLOAM_SPAWN_EVERY;
-      spawnGloam(state);
+      const biased = phase === 'dusk' && !state.duskBiased;
+      spawnGloam(state, biased);
+      if (phase === 'dusk') state.duskBiased = true;
     }
   } else {
     state.spawnTimer = Math.min(state.spawnTimer, 2);

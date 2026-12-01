@@ -210,7 +210,7 @@ function dayRoutine(day) {
   const cutoff = dayStart + 70;
   const goals = [
     gatherGoal('driftwood', 4, cutoff),
-    gatherGoal('barrel', 2, cutoff),
+    gatherGoal('barrel', 3, cutoff), // three barrels: the lamp must hold oil into dawn (R3)
     gatherGoal('glass', 3, cutoff),
     gatherGoal('wreck', 2, cutoff),
     gatherGoal('berries', 4, cutoff),
@@ -276,9 +276,11 @@ function scriptFor(name) {
     gatherGoal('wreck', 2, 68),
     buildGoal('snare', 690, 430, 70),
     moveGoal(COTTAGE_DOOR.x, COTTAGE_DOOR.y, 12),
-    // 132 s: the 118 s gloam has drifted to the light pool's edge and is
-    // dissolving there, while the gauge reads LOW (oil 18).
-    waitGoal(132, true),
+    // 132.5 s: the 118 s gloam is ~111 px out, inside the light pool and
+    // mid-dissolve (wisp full, exposure ~1.7 of 2 — it dissolves at ~132.8),
+    // while the gauge reads LOW (oil ~17). Capturing at 132 left it at the
+    // pool's rim; 132.5 puts the threat inside the pool at thumbnail size.
+    waitGoal(132.5, true),
   ];
 }
 
