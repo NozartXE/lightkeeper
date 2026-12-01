@@ -53,7 +53,7 @@ function freshNodes(rng) {
   for (let i = 0; i < 2; i += 1) {
     nodes.push({ kind: 'barrel', x: 340 + i * 420 + rng.range(-30, 30), y: 625 + rng.range(0, 40), amount: 1, max: 1 });
   }
-  nodes.push({ kind: 'barrel', x: 1150, y: 645, amount: 1, max: 1 });
+  nodes.push({ kind: 'barrel', x: 1150, y: 590, amount: 1, max: 1 }); // R4: was (1150,645) — the barrel icon sat on the bottom-right hint text in the day shot (hint baseline y=650, barrel spanned 627–663). At y=590 it clears the text (top ~637) and the inventory row, and stays on the shore band's edge; fixed coords, so the seeded RNG stream is untouched.
   // Berry bushes on the west cliff.
   for (let i = 0; i < 3; i += 1) {
     nodes.push({ kind: 'berries', x: 120 + rng.range(0, 90), y: 300 + i * 55 + rng.range(-12, 12), amount: 3, max: 3 });

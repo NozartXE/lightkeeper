@@ -213,7 +213,7 @@ function dayRoutine(day) {
     gatherGoal('barrel', 3, cutoff), // three barrels: the lamp must hold oil into dawn (R3)
     gatherGoal('glass', 3, cutoff),
     gatherGoal('wreck', 2, cutoff),
-    gatherGoal('berries', 4, cutoff),
+    gatherGoal('berries', 8, cutoff), // R4: was 4 — the R3 dawn frame showed HUNGER 0 because the berries ran out in night 2; 8/day (bushes hold 9) keeps the autopilot fed through night 3, so the payoff frame shows a fed keeper
   ];
   if (day === 1) goals.push(buildGoal('wick', 700, 470, cutoff));
   if (day === 2) goals.push(buildGoal('lens', 700, 470, cutoff));
