@@ -239,7 +239,12 @@ function scriptFor(name) {
     return [
       gatherGoal('driftwood', 2, 30),
       gatherGoal('barrel', 1, 30),
-      moveGoal(520, 620, 10),
+      // R4 (c): stage the berry-picking action — Mara walks to the west
+      // cliff bushes, gathers twice, and ends standing beside the middle
+      // bush (147,366) with the build menu open, so the frame shows the
+      // gather verb, not just a berry count in the inventory.
+      gatherGoal('berries', 2, 55),
+      moveGoal(196, 366, 10),
       openMenuGoal(),
       waitGoal(35, false),
     ];
@@ -274,7 +279,7 @@ function scriptFor(name) {
     gatherGoal('berries', 3, 65),
     buildGoal('barricade', 600, 470, 68),
     gatherGoal('wreck', 2, 68),
-    buildGoal('snare', 690, 430, 70),
+    buildGoal('snare', 725, 154, 70), // R4 (d): was (690,430) — that snare never caught anything (probe: 0 catches in night/dusk). The cover gloam walks a straight line from its (1073,30) spawn to the lamp through (723,159); a snare there catches it ~132.4, 0.1 s before the 132.5 capture, exposure ~1.7 < 2.0 so it survives held. Target is +5 px along Mara's approach so the 34 px-ahead placement lands on the path.
     moveGoal(COTTAGE_DOOR.x, COTTAGE_DOOR.y, 12),
     // 132.5 s: the 118 s gloam is ~111 px out, inside the light pool and
     // mid-dissolve (wisp full, exposure ~1.7 of 2 — it dissolves at ~132.8),
@@ -305,8 +310,8 @@ export function stageShot(name, state, trace) {
       command.actions.push('eat');
     }
     stepWorld(state, STEP, command);
-    if (trace && Math.floor(state.time / 5) !== lastTrace) {
-      lastTrace = Math.floor(state.time / 5);
+    if (trace && Math.floor(state.time / 1) !== lastTrace) {
+      lastTrace = Math.floor(state.time / 1);
       trace.push({
         t: Number(state.time.toFixed(1)),
         goal: goalIndex,
@@ -316,6 +321,10 @@ export function stageShot(name, state, trace) {
         gloam: state.gloam.length,
         struct: state.structures.length,
         inv: { ...state.inventory },
+        // R4 (d) tuning: how many gloam are snared right now, and where.
+        snared: state.gloam.filter((g) => g.snared > 0).length,
+        snareHeld: state.structures.filter((s) => s.kind === 'snare' && s.held !== null).map((s) => ({ x: Math.round(s.x), y: Math.round(s.y), hx: Math.round(s.held.x), hy: Math.round(s.held.y) })),
+        gloamPos: state.gloam.map((g) => ({ x: Math.round(g.x), y: Math.round(g.y), sn: +g.snared.toFixed(1), ex: +g.exposure.toFixed(2) })),
       });
     }
     if (goalIndex >= goals.length) break;
